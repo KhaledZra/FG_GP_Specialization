@@ -1,0 +1,1 @@
+#include "GP_Specialization/Public/Interfaces/SmartObjectTargetInterface.h"
