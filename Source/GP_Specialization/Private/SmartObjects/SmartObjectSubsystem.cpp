@@ -1,0 +1,140 @@
+#include "GP_Specialization/Public/SmartObjects/SmartObjectSubsystem.h"
+#include "GP_Specialization/Public/SmartObjects/SmartObjectComponent.h"
+
+void USmartObjectSubsystem::RegisterSmartObject(USmartObjectComponent* Component)
+{
+    if (!Component || !Component->GetObjectId().IsValid())
+    {
+        return;
+    }
+
+    RegisteredObjects.Add(Component->GetObjectId(), Component);
+}
+
+void USmartObjectSubsystem::UnregisterSmartObject(const FGuid& ObjectId)
+{
+    RegisteredObjects.Remove(ObjectId);
+
+    // If an adventurer had claimed or was using this object, invalidate the claim immediately
+    if (FGuid* TokenPtr = ObjectToClaimToken.Find(ObjectId))
+    {
+        const FGuid Token = *TokenPtr;
+        FSmartObjectClaimHandle InvalidatedHandle;
+
+        if (const FActiveClaim* Claim = ClaimsByToken.Find(Token))
+        {
+            InvalidatedHandle = Claim->Handle;
+        }
+
+        ObjectToClaimToken.Remove(ObjectId);
+        ClaimsByToken.Remove(Token);
+
+        if (InvalidatedHandle.IsValid())
+        {
+            ClaimEndedDelegate.Broadcast(InvalidatedHandle, ESmartObjectEndReason::Invalidated);
+        }
+    }
+}
+
+void USmartObjectSubsystem::NotifyInteractionEnded(const FGuid& ObjectId, ESmartObjectEndReason Reason)
+{
+    if (FGuid* TokenPtr = ObjectToClaimToken.Find(ObjectId))
+    {
+        const FGuid Token = *TokenPtr;
+        FSmartObjectClaimHandle EndedHandle;
+
+        if (const FActiveClaim* Claim = ClaimsByToken.Find(Token))
+        {
+            EndedHandle = Claim->Handle;
+        }
+
+        ObjectToClaimToken.Remove(ObjectId);
+        ClaimsByToken.Remove(Token);
+
+        if (EndedHandle.IsValid())
+        {
+            ClaimEndedDelegate.Broadcast(EndedHandle, Reason);
+        }
+    }
+}
+
+void USmartObjectSubsystem::GetAllAdvertisements(TArray<FSmartObjectAdvertisement>& OutAdvertisements) const
+{
+    OutAdvertisements.Reset(RegisteredObjects.Num());
+
+    for (const TPair<FGuid, TWeakObjectPtr<USmartObjectComponent>>& Pair : RegisteredObjects)
+    {
+        if (const USmartObjectComponent* Comp = Pair.Value.Get())
+        {
+            const bool bIsClaimed = ObjectToClaimToken.Contains(Pair.Key);
+            OutAdvertisements.Add(Comp->BuildAdvertisement(bIsClaimed));
+        }
+    }
+}
+
+bool USmartObjectSubsystem::TryClaimObject(const FGuid& ObjectId, AActor* Claimer, FSmartObjectClaimHandle& OutHandle)
+{
+    if (!Claimer || !RegisteredObjects.Contains(ObjectId) || ObjectToClaimToken.Contains(ObjectId))
+    {
+        return false;
+    }
+
+    if (!RegisteredObjects[ObjectId].IsValid())
+    {
+        return false;
+    }
+
+    FSmartObjectClaimHandle Handle;
+    Handle.ClaimToken = FGuid::NewGuid();
+    Handle.ObjectId = ObjectId;
+
+    FActiveClaim Claim;
+    Claim.Handle = Handle;
+    Claim.Claimer = Claimer;
+
+    ClaimsByToken.Add(Handle.ClaimToken, Claim);
+    ObjectToClaimToken.Add(ObjectId, Handle.ClaimToken);
+
+    OutHandle = Handle;
+    return true;
+}
+
+bool USmartObjectSubsystem::StartInteraction(
+    const FSmartObjectClaimHandle& Handle,
+    TScriptInterface<ISmartObjectTargetInterface> Target)
+{
+    if (!Handle.IsValid() || !ClaimsByToken.Contains(Handle.ClaimToken))
+    {
+        return false;
+    }
+
+    TWeakObjectPtr<USmartObjectComponent>* CompPtr = RegisteredObjects.Find(Handle.ObjectId);
+    USmartObjectComponent* Comp = CompPtr ? CompPtr->Get() : nullptr;
+    if (!Comp)
+    {
+        return false;
+    }
+
+    return Comp->BeginInteraction(Target);
+}
+
+void USmartObjectSubsystem::ReleaseClaim(const FSmartObjectClaimHandle& Handle)
+{
+    if (!Handle.IsValid() || !ClaimsByToken.Contains(Handle.ClaimToken))
+    {
+        return;
+    }
+
+    if (TWeakObjectPtr<USmartObjectComponent>* CompPtr = RegisteredObjects.Find(Handle.ObjectId))
+    {
+        if (USmartObjectComponent* Comp = CompPtr->Get())
+        {
+            Comp->AbortInteractionSilently();
+        }
+    }
+
+    ObjectToClaimToken.Remove(Handle.ObjectId);
+    ClaimsByToken.Remove(Handle.ClaimToken);
+
+    ClaimEndedDelegate.Broadcast(Handle, ESmartObjectEndReason::Cancelled);
+}
