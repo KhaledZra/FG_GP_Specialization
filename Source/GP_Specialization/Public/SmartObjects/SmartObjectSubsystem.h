@@ -7,7 +7,13 @@
 
 class USmartObjectComponent;
 
-UCLASS()
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(
+	FOnSmartObjectClaimEndedBP,
+	const FSmartObjectClaimHandle&, Handle,
+	ESmartObjectEndReason, Reason
+);
+
+UCLASS(BlueprintType)
 class GP_SPECIALIZATION_API USmartObjectSubsystem : public UWorldSubsystem, public ISmartObjectProviderInterface
 {
 	GENERATED_BODY()
@@ -19,16 +25,31 @@ public:
 	void NotifyInteractionEnded(const FGuid& ObjectId, ESmartObjectEndReason Reason);
 
 	// ISmartObjectProviderInterface overrides
+	UFUNCTION(BlueprintCallable, Category = "SmartObjects")
 	virtual void GetAllAdvertisements(TArray<FSmartObjectAdvertisement>& OutAdvertisements) const override;
+	
+	UFUNCTION(BlueprintCallable, Category = "SmartObjects")
 	virtual bool TryClaimObject(const FGuid& ObjectId, AActor* Claimer, FSmartObjectClaimHandle& OutHandle) override;
+	
+	UFUNCTION(BlueprintCallable, Category = "SmartObjects")
 	virtual bool StartInteraction(
 		const FSmartObjectClaimHandle& Handle,
 		TScriptInterface<ISmartObjectTargetInterface> Target
 	) override;
+	
+	UFUNCTION(BlueprintCallable, Category = "SmartObjects")
 	virtual void ReleaseClaim(const FSmartObjectClaimHandle& Handle) override;
+	
+	// Interface OnClaimEnded function only available in C++
 	virtual FOnSmartObjectClaimEnded& OnClaimEnded() override { return ClaimEndedDelegate; }
+	
+	// Blueprint version of OnClaimEnded
+	UPROPERTY(BlueprintAssignable, Category = "SmartObjects")
+	FOnSmartObjectClaimEndedBP OnClaimEndedBP;
 
 private:
+	void BroadcastClaimEnded(const FSmartObjectClaimHandle& Handle, ESmartObjectEndReason Reason);
+	
 	struct FActiveClaim
 	{
 		FSmartObjectClaimHandle Handle;

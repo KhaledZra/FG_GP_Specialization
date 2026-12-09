@@ -31,7 +31,7 @@ void USmartObjectSubsystem::UnregisterSmartObject(const FGuid& ObjectId)
 
         if (InvalidatedHandle.IsValid())
         {
-            ClaimEndedDelegate.Broadcast(InvalidatedHandle, ESmartObjectEndReason::Invalidated);
+            BroadcastClaimEnded(InvalidatedHandle, ESmartObjectEndReason::Invalidated);
         }
     }
 }
@@ -53,7 +53,7 @@ void USmartObjectSubsystem::NotifyInteractionEnded(const FGuid& ObjectId, ESmart
 
         if (EndedHandle.IsValid())
         {
-            ClaimEndedDelegate.Broadcast(EndedHandle, Reason);
+            BroadcastClaimEnded(EndedHandle, Reason);
         }
     }
 }
@@ -136,5 +136,11 @@ void USmartObjectSubsystem::ReleaseClaim(const FSmartObjectClaimHandle& Handle)
     ObjectToClaimToken.Remove(Handle.ObjectId);
     ClaimsByToken.Remove(Handle.ClaimToken);
 
-    ClaimEndedDelegate.Broadcast(Handle, ESmartObjectEndReason::Cancelled);
+    BroadcastClaimEnded(Handle, ESmartObjectEndReason::Cancelled);
+}
+
+void USmartObjectSubsystem::BroadcastClaimEnded(const FSmartObjectClaimHandle& Handle, ESmartObjectEndReason Reason)
+{
+    ClaimEndedDelegate.Broadcast(Handle, Reason);
+    OnClaimEndedBP.Broadcast(Handle, Reason);
 }
