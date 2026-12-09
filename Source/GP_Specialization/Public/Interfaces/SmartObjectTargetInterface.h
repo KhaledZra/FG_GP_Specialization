@@ -19,13 +19,13 @@ class GP_SPECIALIZATION_API ISmartObjectTargetInterface
 public:
 	// Apply delta to the target need/stat tag
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "SmartObjects")
-	virtual void ApplyTagDelta(FGameplayTag Tag, float Delta) = 0;
+	void ApplyTagDelta(FGameplayTag Tag, float Delta);
 
 	// Get current value for a need/stat tag
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "SmartObjects")
-	virtual float GetTagValue(FGameplayTag Tag) const = 0;
+	float GetTagValue(FGameplayTag Tag) const;
 
 	// Gets owned tags
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "SmartObjects")
-	virtual void GetOwnedTags(FGameplayTagContainer& OutTags) const = 0;
+	void GetOwnedTags(FGameplayTagContainer& OutTags) const;
 };
