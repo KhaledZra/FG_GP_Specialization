@@ -83,14 +83,15 @@ FSmartObjectAdvertisement USmartObjectComponent::BuildAdvertisement(bool bIsClai
     return Ad;
 }
 
-bool USmartObjectComponent::BeginInteraction(TScriptInterface<ISmartObjectTargetInterface> Target)
+bool USmartObjectComponent::BeginInteraction(const TScriptInterface<ISmartObjectTargetInterface>& Target)
 {
-    if (bIsInteracting || !Definition || !Target.GetInterface())
+    UObject* TargetObj = Target.GetObject();
+    if (bIsInteracting || !Definition || !TargetObj || !TargetObj->Implements<USmartObjectTargetInterface>())
     {
         return false;
     }
 
-    ActiveTarget = Target;
+    ActiveTarget = TargetObj;
     InteractionElapsed = 0.f;
     InteractionDuration = Definition->GetEffectiveDuration(UpgradeLevel);
     bIsInteracting = true;
@@ -137,13 +138,13 @@ void USmartObjectComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 
 void USmartObjectComponent::CompleteInteraction()
 {
-    // Capture pointer and clear state BEFORE invoking external callbacks to prevent re-entrancy bugs
-    ISmartObjectTargetInterface* Target = ActiveTarget.Get();
+    // Store object and then abort interaction to reset state before applying effects
+    UObject* TargetObj = ActiveTarget.Get();
     AbortInteractionSilently();
 
-    if (Target)
+    if (TargetObj && TargetObj->Implements<USmartObjectTargetInterface>())
     {
-        ApplyEffects(*Target);
+        ApplyEffects(TargetObj);
     }
 
     if (UWorld* World = GetWorld())
@@ -155,9 +156,9 @@ void USmartObjectComponent::CompleteInteraction()
     }
 }
 
-void USmartObjectComponent::ApplyEffects(ISmartObjectTargetInterface& Target) const
+void USmartObjectComponent::ApplyEffects(UObject* TargetObject) const
 {
-    if (!Definition)
+if (!Definition || !TargetObject)
     {
         return;
     }
@@ -167,7 +168,7 @@ void USmartObjectComponent::ApplyEffects(ISmartObjectTargetInterface& Target) co
     {
         if (const FSmartObjectEffectBase* Effect = Struct.GetPtr())
         {
-            Effect->Apply(Target, Mult);
+            Effect->Apply(TargetObject, Mult);
         }
     }
 }
