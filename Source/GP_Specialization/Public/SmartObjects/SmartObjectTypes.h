@@ -58,7 +58,7 @@ struct GP_SPECIALIZATION_API FSmartObjectEffectBase
 	virtual void AppendAdvertisedDeltas(TArray<FNeedEffectDelta>& OutDeltas, float UpgradeMultiplier) const {}
 
 	// Apply the actual effect to the target
-	virtual void Apply(ISmartObjectTargetInterface& Target, float UpgradeMultiplier) const {}
+	virtual void Apply(UObject* TargetObject, float UpgradeMultiplier) const {}
 };
 
 // Concrete effect: modifies a single need/stat tag
@@ -81,12 +81,12 @@ struct GP_SPECIALIZATION_API FSmartObjectTagDeltaEffect : public FSmartObjectEff
         }
     }
 
-    virtual void Apply(ISmartObjectTargetInterface& Target, float UpgradeMultiplier) const override
+    virtual void Apply(UObject* TargetObject, float UpgradeMultiplier) const override
     {
-        if (TargetTag.IsValid())
-        {
-            Target.ApplyTagDelta(TargetTag, BaseMagnitude * UpgradeMultiplier);
-        }
+    	if (TargetTag.IsValid() && TargetObject && TargetObject->Implements<USmartObjectTargetInterface>())
+    	{
+    		ISmartObjectTargetInterface::Execute_ApplyTagDelta(TargetObject, TargetTag, BaseMagnitude * UpgradeMultiplier);
+    	}
     }
 };
 
