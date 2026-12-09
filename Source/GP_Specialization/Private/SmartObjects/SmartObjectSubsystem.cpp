@@ -139,6 +139,30 @@ void USmartObjectSubsystem::ReleaseClaim(const FSmartObjectClaimHandle& Handle)
     BroadcastClaimEnded(Handle, ESmartObjectEndReason::Cancelled);
 }
 
+FString USmartObjectSubsystem::FormatAdvertisement(const FSmartObjectAdvertisement& Ad)
+{
+    TArray<FString> DeltaStrings;
+    DeltaStrings.Reserve(Ad.AdvertisedDeltas.Num());
+    for (const FNeedEffectDelta& Delta : Ad.AdvertisedDeltas)
+    {
+        DeltaStrings.Add(FString::Printf(TEXT("%s %+.1f"), *Delta.TargetTag.ToString(), Delta.Magnitude));
+    }
+
+    const FString DeltasJoined = DeltaStrings.Num() > 0 ? FString::Join(DeltaStrings, TEXT(", ")) : TEXT("None");
+    const FString ReqTags = Ad.RequiredTargetTags.IsEmpty() ? TEXT("None") : Ad.RequiredTargetTags.ToStringSimple();
+
+    return FString::Printf(
+        TEXT("[%s] Lv.%d | Dur: %.1fs | Claimed: %s | Deltas: (%s) | Req: (%s) | Loc: %s"),
+        *Ad.DisplayName.ToString(),
+        Ad.UpgradeLevel,
+        Ad.DurationSeconds,
+        Ad.bIsClaimed ? TEXT("Yes") : TEXT("No"),
+        *DeltasJoined,
+        *ReqTags,
+        *Ad.InteractionLocation.ToCompactString()
+    );
+}
+
 void USmartObjectSubsystem::BroadcastClaimEnded(const FSmartObjectClaimHandle& Handle, ESmartObjectEndReason Reason)
 {
     ClaimEndedDelegate.Broadcast(Handle, Reason);

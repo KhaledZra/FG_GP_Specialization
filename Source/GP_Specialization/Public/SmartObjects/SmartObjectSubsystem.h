@@ -25,7 +25,7 @@ public:
 	void NotifyInteractionEnded(const FGuid& ObjectId, ESmartObjectEndReason Reason);
 
 	// ISmartObjectProviderInterface overrides
-	UFUNCTION(BlueprintCallable, Category = "SmartObjects")
+	UFUNCTION(BlueprintCallable, BlueprintPure = false, Category = "SmartObjects")
 	virtual void GetAllAdvertisements(TArray<FSmartObjectAdvertisement>& OutAdvertisements) const override;
 	
 	UFUNCTION(BlueprintCallable, Category = "SmartObjects")
@@ -39,6 +39,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "SmartObjects")
 	virtual void ReleaseClaim(const FSmartObjectClaimHandle& Handle) override;
+	
+	UFUNCTION(BlueprintPure, Category = "SmartObjects|Debug")
+	static FString FormatAdvertisement(const FSmartObjectAdvertisement& Ad);
 	
 	// Interface OnClaimEnded function only available in C++
 	virtual FOnSmartObjectClaimEnded& OnClaimEnded() override { return ClaimEndedDelegate; }
