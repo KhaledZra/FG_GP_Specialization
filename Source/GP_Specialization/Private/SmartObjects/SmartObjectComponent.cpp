@@ -52,6 +52,7 @@ bool USmartObjectComponent::Upgrade()
     }
 
     ++UpgradeLevel;
+    OnUpgraded.Broadcast(UpgradeLevel);
     return true;
 }
 
@@ -77,6 +78,8 @@ FSmartObjectAdvertisement USmartObjectComponent::BuildAdvertisement(bool bIsClai
         Ad.DisplayName = Definition->DisplayName;
         Ad.DurationSeconds = Definition->GetEffectiveDuration(UpgradeLevel);
         Ad.RequiredTargetTags = Definition->RequiredTargetTags;
+        Ad.bCanUpgrade = CanUpgrade();
+        Ad.NextUpgradeCostGold = Definition->GetNextUpgradeCost(UpgradeLevel);
         Definition->AppendBaseAdvertisedDeltas(Ad.AdvertisedDeltas, UpgradeLevel);
     }
 
@@ -96,15 +99,24 @@ bool USmartObjectComponent::BeginInteraction(const TScriptInterface<ISmartObject
     InteractionDuration = Definition->GetEffectiveDuration(UpgradeLevel);
     bIsInteracting = true;
     SetComponentTickEnabled(true);
+    
+    OnInteractionStarted.Broadcast();
     return true;
 }
 
 void USmartObjectComponent::AbortInteractionSilently()
 {
+    const bool bWasInteracting = bIsInteracting;
+    
     bIsInteracting = false;
     InteractionElapsed = 0.f;
     ActiveTarget.Reset();
     SetComponentTickEnabled(false);
+    
+    if (bWasInteracting)
+    {
+        OnInteractionEnded.Broadcast();
+    }
 }
 
 void USmartObjectComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)

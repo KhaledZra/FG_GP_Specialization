@@ -43,6 +43,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "SmartObjects|Debug")
 	static FString FormatAdvertisement(const FSmartObjectAdvertisement& Ad);
 	
+	UFUNCTION(BlueprintCallable, Category = "SmartObjects")
+	bool TryUpgradeObject(const FGuid& ObjectId);
+	
 	// Interface OnClaimEnded function only available in C++
 	virtual FOnSmartObjectClaimEnded& OnClaimEnded() override { return ClaimEndedDelegate; }
 	

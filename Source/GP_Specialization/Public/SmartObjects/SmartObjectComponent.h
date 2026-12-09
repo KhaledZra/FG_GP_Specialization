@@ -8,6 +8,9 @@
 
 class USmartObjectDefinition;
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnSmartObjectUpgraded, int32, NewUpgradeLevel);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnSmartObjectInteractionEvent);
+
 UCLASS(ClassGroup = (SmartObjects), meta = (BlueprintSpawnableComponent))
 class GP_SPECIALIZATION_API USmartObjectComponent : public USceneComponent
 {
@@ -37,6 +40,15 @@ public:
 	// Called internally by USmartObjectSubsystem
 	bool BeginInteraction(const TScriptInterface<ISmartObjectTargetInterface>& Target);
 	void AbortInteractionSilently();
+	
+	UPROPERTY(BlueprintAssignable, Category = "SmartObject")
+	FOnSmartObjectUpgraded OnUpgraded;
+	
+	UPROPERTY(BlueprintAssignable, Category = "SmartObject")
+	FOnSmartObjectInteractionEvent OnInteractionStarted;
+
+	UPROPERTY(BlueprintAssignable, Category = "SmartObject")
+	FOnSmartObjectInteractionEvent OnInteractionEnded;
 
 protected:
 	virtual void BeginPlay() override;

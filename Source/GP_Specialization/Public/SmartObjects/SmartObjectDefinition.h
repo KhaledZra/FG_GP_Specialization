@@ -54,6 +54,13 @@ public:
     {
         return FMath::Max(1, UpgradeTiers.Num());
     }
+    
+    // CurrentLevel = 1 looks up index 1 (which is Level 2's upgrade cost)
+    UFUNCTION(BlueprintPure, Category = "Upgrades")
+    int32 GetNextUpgradeCost(int32 CurrentLevel) const
+    {
+        return UpgradeTiers.IsValidIndex(CurrentLevel) ? UpgradeTiers[CurrentLevel].UpgradeCostGold : -1;
+    }
 
     // For the AI Advisor
     void AppendBaseAdvertisedDeltas(TArray<FNeedEffectDelta>& OutDeltas, int32 Level = 1) const

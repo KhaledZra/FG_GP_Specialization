@@ -163,6 +163,18 @@ FString USmartObjectSubsystem::FormatAdvertisement(const FSmartObjectAdvertiseme
     );
 }
 
+bool USmartObjectSubsystem::TryUpgradeObject(const FGuid& ObjectId)
+{
+    TWeakObjectPtr<USmartObjectComponent>* CompPtr = RegisteredObjects.Find(ObjectId);
+    USmartObjectComponent* Comp = CompPtr ? CompPtr->Get() : nullptr;
+    if (!Comp)
+    {
+        return false;
+    }
+
+    return Comp->Upgrade();
+}
+
 void USmartObjectSubsystem::BroadcastClaimEnded(const FSmartObjectClaimHandle& Handle, ESmartObjectEndReason Reason)
 {
     ClaimEndedDelegate.Broadcast(Handle, Reason);

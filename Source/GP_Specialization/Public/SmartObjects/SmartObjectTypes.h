@@ -125,6 +125,12 @@ struct GP_SPECIALIZATION_API FSmartObjectAdvertisement
 
     UPROPERTY(BlueprintReadOnly)
     int32 UpgradeLevel = 1;
+	
+	UPROPERTY(BlueprintReadOnly)
+	bool bCanUpgrade = false;
+
+	UPROPERTY(BlueprintReadOnly)
+	int32 NextUpgradeCostGold = -1;
 
     UPROPERTY(BlueprintReadOnly)
     bool bIsClaimed = false;
