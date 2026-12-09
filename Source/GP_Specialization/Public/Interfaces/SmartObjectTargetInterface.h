@@ -5,7 +5,7 @@
 #include "GameplayTagContainer.h"
 #include "SmartObjectTargetInterface.generated.h"
 
-UINTERFACE(MinimalAPI, meta = (BlueprintNativeEvent))
+UINTERFACE(MinimalAPI, Blueprintable)
 class USmartObjectTargetInterface : public UInterface
 {
 	GENERATED_BODY()
@@ -18,11 +18,14 @@ class GP_SPECIALIZATION_API ISmartObjectTargetInterface
 
 public:
 	// Apply delta to the target need/stat tag
-	virtual void ApplyTagDelta(FGameplayTag Tag, float Delta) = 0;
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "SmartObjects")
+	void ApplyTagDelta(FGameplayTag Tag, float Delta);
 
 	// Get current value for a need/stat tag
-	virtual float GetTagValue(FGameplayTag Tag) const = 0;
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "SmartObjects")
+	float GetTagValue(FGameplayTag Tag) const;
 
 	// Gets owned tags
-	virtual void GetOwnedTags(FGameplayTagContainer& OutTags) const = 0;
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "SmartObjects")
+	void GetOwnedTags(FGameplayTagContainer& OutTags) const;
 };

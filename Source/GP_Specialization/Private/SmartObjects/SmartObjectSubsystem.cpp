@@ -31,7 +31,7 @@ void USmartObjectSubsystem::UnregisterSmartObject(const FGuid& ObjectId)
 
         if (InvalidatedHandle.IsValid())
         {
-            ClaimEndedDelegate.Broadcast(InvalidatedHandle, ESmartObjectEndReason::Invalidated);
+            BroadcastClaimEnded(InvalidatedHandle, ESmartObjectEndReason::Invalidated);
         }
     }
 }
@@ -53,7 +53,7 @@ void USmartObjectSubsystem::NotifyInteractionEnded(const FGuid& ObjectId, ESmart
 
         if (EndedHandle.IsValid())
         {
-            ClaimEndedDelegate.Broadcast(EndedHandle, Reason);
+            BroadcastClaimEnded(EndedHandle, Reason);
         }
     }
 }
@@ -136,5 +136,47 @@ void USmartObjectSubsystem::ReleaseClaim(const FSmartObjectClaimHandle& Handle)
     ObjectToClaimToken.Remove(Handle.ObjectId);
     ClaimsByToken.Remove(Handle.ClaimToken);
 
-    ClaimEndedDelegate.Broadcast(Handle, ESmartObjectEndReason::Cancelled);
+    BroadcastClaimEnded(Handle, ESmartObjectEndReason::Cancelled);
+}
+
+FString USmartObjectSubsystem::FormatAdvertisement(const FSmartObjectAdvertisement& Ad)
+{
+    TArray<FString> DeltaStrings;
+    DeltaStrings.Reserve(Ad.AdvertisedDeltas.Num());
+    for (const FNeedEffectDelta& Delta : Ad.AdvertisedDeltas)
+    {
+        DeltaStrings.Add(FString::Printf(TEXT("%s %+.1f"), *Delta.TargetTag.ToString(), Delta.Magnitude));
+    }
+
+    const FString DeltasJoined = DeltaStrings.Num() > 0 ? FString::Join(DeltaStrings, TEXT(", ")) : TEXT("None");
+    const FString ReqTags = Ad.RequiredTargetTags.IsEmpty() ? TEXT("None") : Ad.RequiredTargetTags.ToStringSimple();
+
+    return FString::Printf(
+        TEXT("[%s] Lv.%d | Dur: %.1fs | Claimed: %s | Deltas: (%s) | Req: (%s) | Loc: %s"),
+        *Ad.DisplayName.ToString(),
+        Ad.UpgradeLevel,
+        Ad.DurationSeconds,
+        Ad.bIsClaimed ? TEXT("Yes") : TEXT("No"),
+        *DeltasJoined,
+        *ReqTags,
+        *Ad.InteractionLocation.ToCompactString()
+    );
+}
+
+bool USmartObjectSubsystem::TryUpgradeObject(const FGuid& ObjectId)
+{
+    TWeakObjectPtr<USmartObjectComponent>* CompPtr = RegisteredObjects.Find(ObjectId);
+    USmartObjectComponent* Comp = CompPtr ? CompPtr->Get() : nullptr;
+    if (!Comp)
+    {
+        return false;
+    }
+
+    return Comp->Upgrade();
+}
+
+void USmartObjectSubsystem::BroadcastClaimEnded(const FSmartObjectClaimHandle& Handle, ESmartObjectEndReason Reason)
+{
+    ClaimEndedDelegate.Broadcast(Handle, Reason);
+    OnClaimEndedBP.Broadcast(Handle, Reason);
 }

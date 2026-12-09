@@ -4,10 +4,12 @@
 #include "SmartObjectTypes.h"
 #include "Components/SceneComponent.h"
 #include "GP_Specialization/Public/Interfaces/SmartObjectTargetInterface.h"
-#include "UObject/WeakInterfacePtr.h"
 #include "SmartObjectComponent.generated.h"
 
 class USmartObjectDefinition;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnSmartObjectUpgraded, int32, NewUpgradeLevel);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnSmartObjectInteractionEvent);
 
 UCLASS(ClassGroup = (SmartObjects), meta = (BlueprintSpawnableComponent))
 class GP_SPECIALIZATION_API USmartObjectComponent : public USceneComponent
@@ -18,8 +20,13 @@ public:
 	USmartObjectComponent();
 
 	const FGuid& GetObjectId() const { return ObjectId; }
+	
+	UFUNCTION(BlueprintPure, Category = "SmartObject")
 	int32 GetUpgradeLevel() const { return UpgradeLevel; }
+	
 	const USmartObjectDefinition* GetDefinition() const { return Definition; }
+	
+	UFUNCTION(BlueprintPure, Category = "SmartObject")
 	float GetInteractionProgress() const;
 
 	UFUNCTION(BlueprintCallable, Category = "SmartObject")
@@ -31,8 +38,17 @@ public:
 	FSmartObjectAdvertisement BuildAdvertisement(bool bIsClaimed) const;
 
 	// Called internally by USmartObjectSubsystem
-	bool BeginInteraction(TScriptInterface<ISmartObjectTargetInterface> Target);
+	bool BeginInteraction(const TScriptInterface<ISmartObjectTargetInterface>& Target);
 	void AbortInteractionSilently();
+	
+	UPROPERTY(BlueprintAssignable, Category = "SmartObject")
+	FOnSmartObjectUpgraded OnUpgraded;
+	
+	UPROPERTY(BlueprintAssignable, Category = "SmartObject")
+	FOnSmartObjectInteractionEvent OnInteractionStarted;
+
+	UPROPERTY(BlueprintAssignable, Category = "SmartObject")
+	FOnSmartObjectInteractionEvent OnInteractionEnded;
 
 protected:
 	virtual void BeginPlay() override;
@@ -41,7 +57,7 @@ protected:
 
 private:
 	void CompleteInteraction();
-	void ApplyEffects(ISmartObjectTargetInterface& Target) const;
+	void ApplyEffects(UObject* TargetObject) const;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "SmartObject", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<USmartObjectDefinition> Definition;
@@ -53,5 +69,5 @@ private:
 	bool bIsInteracting = false;
 	float InteractionElapsed = 0.f;
 	float InteractionDuration = 1.f;
-	TWeakInterfacePtr<ISmartObjectTargetInterface> ActiveTarget;
+	TWeakObjectPtr<UObject> ActiveTarget;
 };
