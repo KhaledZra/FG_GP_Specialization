@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
 #include "FuzzyLogicTypes.generated.h"
 
 UENUM(BlueprintType)
@@ -25,3 +26,14 @@ struct GP_SPECIALIZATION_API FFuzzyNeedInput
 	float CurrentValue = 0.0f;
 };
 
+USTRUCT(BlueprintType)
+struct GP_SPECIALIZATION_API FFuzzyScoringSettings
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Fuzzy Logic|Settings")
+	float MaxNeedValue = 100.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Fuzzy Logic|Settings")
+	float UrgencyExponent = 2.0f;
+};
