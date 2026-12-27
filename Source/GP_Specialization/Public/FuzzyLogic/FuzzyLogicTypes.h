@@ -5,7 +5,7 @@
 #include "GP_Specialization/Public/SmartObjects/SmartObjectTypes.h"
 #include "FuzzyLogicTypes.generated.h"
 
-// Snapshot of the data needed by the calculator.
+// Input data needed by the calculator.
 USTRUCT(BlueprintType)
 struct GP_SPECIALIZATION_API FFuzzyInput
 {
