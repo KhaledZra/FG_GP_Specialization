@@ -61,3 +61,61 @@ FFuzzyObjectScore FFuzzyLogicCalculator::ScoreObject(
 	ObjectScore.bIsEligible = true;
 	return ObjectScore;
 }
+
+FFuzzyResult FFuzzyLogicCalculator::Evaluate(const FFuzzyInput& Input)
+{
+	FFuzzyResult Result;
+	float HighestScore = 0.0f;
+
+	// loop through all objects and log their score
+	for (const FSmartObjectAdvertisement& Object : Input.SmartObjects)
+	{
+		FFuzzyObjectScore Score = ScoreObject(Object, Input);
+
+		if (Score.bIsEligible)
+		{
+			HighestScore = FMath::Max(HighestScore, Score.TotalScore);
+		}
+
+		Result.AllObjectScores.Add(Score);
+	}
+
+	if (HighestScore <= 0.0f)
+	{
+		Result.StatusMessage = Input.SmartObjects.IsEmpty()
+			? TEXT("No smart objects available.")
+			: TEXT("No eligible object has a positive score.");
+		return Result;
+	}
+
+	// handles tied scores
+	constexpr float TieTolerance = 0.0001f;
+	TArray<int32> TiedIndices;
+
+	for (int32 Index = 0; Index < Result.AllObjectScores.Num(); ++Index)
+	{
+		const FFuzzyObjectScore& Score = Result.AllObjectScores[Index];
+
+		if (Score.bIsEligible && Score.TotalScore > 0.0f &&
+			FMath::IsNearlyEqual(Score.TotalScore, HighestScore, TieTolerance))
+		{
+			TiedIndices.Add(Index);
+		}
+	}
+
+	const int32 SelectedIndex = TiedIndices.Num() == 1
+		? TiedIndices[0]
+		: TiedIndices[FMath::RandRange(0, TiedIndices.Num() - 1)];
+
+	const FFuzzyObjectScore& Selected = Result.AllObjectScores[SelectedIndex];
+
+	Result.bHasSelection = true;
+	Result.SelectedObject = Selected.Advertisement;
+	Result.SelectedScore = Selected.TotalScore;
+	Result.StatusMessage = TiedIndices.Num() > 1
+		? TEXT("Randomly selected among tied highest scores.")
+		: TEXT("Selected the highest-scoring eligible object.");
+
+	return Result;
+}
+
