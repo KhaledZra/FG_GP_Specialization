@@ -1,7 +1,8 @@
 ﻿#pragma once
 
-class FuzzyLogicCalculator
+#include "GP_Specialization/Public/FuzzyLogic/FuzzyLogicTypes.h"
+
+class GP_SPECIALIZATION_API FFuzzyLogicCalculator
 {
-public:
 	
 };
