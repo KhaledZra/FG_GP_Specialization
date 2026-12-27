@@ -45,3 +45,25 @@ struct GP_SPECIALIZATION_API FFuzzyNeedScore
     UPROPERTY(BlueprintReadOnly, Category = "Fuzzy Logic")
     float Contribution = 0.0f;
 };
+
+// Smart object total score and reasoning
+USTRUCT(BlueprintType)
+struct GP_SPECIALIZATION_API FFuzzyObjectScore
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category = "Fuzzy Logic")
+    FSmartObjectAdvertisement Advertisement;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Fuzzy Logic")
+    float TotalScore = 0.0f;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Fuzzy Logic")
+    TArray<FFuzzyNeedScore> NeedScores;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Fuzzy Logic")
+    bool bIsEligible = false;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Fuzzy Logic")
+    FString ExclusionReason;
+};
