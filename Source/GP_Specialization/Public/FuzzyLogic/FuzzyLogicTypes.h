@@ -67,3 +67,25 @@ struct GP_SPECIALIZATION_API FFuzzyObjectScore
     UPROPERTY(BlueprintReadOnly, Category = "Fuzzy Logic")
     FString ExclusionReason;
 };
+
+// Result and debug data
+USTRUCT(BlueprintType)
+struct GP_SPECIALIZATION_API FFuzzyResult
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category = "Fuzzy Logic")
+    bool bHasSelection = false;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Fuzzy Logic")
+    FSmartObjectAdvertisement SelectedObject;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Fuzzy Logic")
+    float SelectedScore = 0.0f;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Fuzzy Logic")
+    TArray<FFuzzyObjectScore> AllObjectScores;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Fuzzy Logic")
+    FString StatusMessage;
+};
