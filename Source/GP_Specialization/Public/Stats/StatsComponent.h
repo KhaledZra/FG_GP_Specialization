@@ -77,6 +77,15 @@ private:
 	
 public:
 	UFUNCTION(BlueprintPure)
+	FDerivedStats GetDerivedStats() const { return DerivedStats; }
+
+    UFUNCTION(BlueprintPure)
+    FBaseAttributes GetFinalAttributes() const { return FinalAttributes; }
+
+    UFUNCTION(BlueprintPure)
+    FBaseAttributes GetBaseAttributes() const { return BaseAttributes; }
+
+    UFUNCTION(BlueprintPure)
 	float  GetNeedValue(FGameplayTag Tag) const;
 	
 	UFUNCTION(BlueprintCallable)
