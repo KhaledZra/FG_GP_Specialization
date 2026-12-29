@@ -1,4 +1,5 @@
 ﻿#include "GP_Specialization/Public/FuzzyLogic/FuzzyLogicCalculator.h"
+#include "Engine/Engine.h"
 
 float FFuzzyLogicCalculator::CalculateUrgency(float CurrentValue)
 {
@@ -115,6 +116,28 @@ FFuzzyResult FFuzzyLogicCalculator::Evaluate(const FFuzzyInput& Input)
 	Result.StatusMessage = TiedIndices.Num() > 1
 		? TEXT("Randomly selected among tied highest scores.")
 		: TEXT("Selected the highest-scoring eligible object.");
+	
+	
+	// Debug stuffs
+	for (const FFuzzyObjectScore& Score : Result.AllObjectScores)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s | Eligible: %d | Score: %.2f | Reason: %s"),
+			*Score.Advertisement.DisplayName.ToString(),
+			Score.bIsEligible,
+			Score.TotalScore,
+			*Score.ExclusionReason);
+	}
+	
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(10, 5.f, FColor::Green, FString::Printf(TEXT("Picked: %s (%.2f)"), *Result.SelectedObject.DisplayName.ToString(), Result.SelectedScore));
+
+		for (int32 i = 0; i < Result.AllObjectScores.Num(); ++i)
+		{
+			const FFuzzyObjectScore& S = Result.AllObjectScores[i];
+			GEngine->AddOnScreenDebugMessage(11 + i, 5.f, FColor::Yellow, FString::Printf(TEXT("%s: %.2f %s"), *S.Advertisement.DisplayName.ToString(), S.TotalScore, *S.ExclusionReason));
+		}
+	}
 
 	return Result;
 }
