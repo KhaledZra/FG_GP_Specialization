@@ -3,7 +3,6 @@
 
 #include "Stats/StatsComponent.h"
 
-#include "LandscapeDataAccess.h"
 #include "core/DungeonGameplayTags.h"
 #include "Equipment/EquipmentComponent.h"
 #include "Engine/Engine.h"
