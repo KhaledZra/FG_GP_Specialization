@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameplayTagContainer.h"
 #include "Components/ActorComponent.h"
+#include "Inventory/ItemDataAssets.h"
 #include "StatsComponent.generated.h"
 
 
@@ -21,6 +22,32 @@ struct FNeedData
 	float MaxValue = 100.f;
 	UPROPERTY(editAnywhere, BlueprintReadOnly)
 	float DecayRate = 0.f;
+};
+
+USTRUCT(BlueprintType)
+struct FBaseAttributes
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	float Strength = 10.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	float Agility = 10.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	float Vitality = 10.f;
+	
+};
+
+USTRUCT(BlueprintType)
+struct FDerivedStats 
+{
+	GENERATED_BODY()
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	float Attack = 0.f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	float Defense = 0.f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	float CriticalChance = 0.f;
 };
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
@@ -41,6 +68,12 @@ protected:
 private:
 	UPROPERTY(BlueprintReadOnly, EditAnywhere, Category = "Stats", meta = (AllowPrivateAccess = "true"))
 	TMap<FGameplayTag, FNeedData> NeedValues;
+	UPROPERTY(VisibleAnywhere, Category = "Stats")
+	FBaseAttributes BaseAttributes;
+	UPROPERTY(VisibleAnywhere, Category = "Stats")
+	FBaseAttributes FinalAttributes;
+	UPROPERTY(VisibleAnywhere, Category = "Stats")
+	FDerivedStats DerivedStats;
 	
 public:
 	UFUNCTION(BlueprintPure)
@@ -48,8 +81,12 @@ public:
 	
 	UFUNCTION(BlueprintCallable)
 	void ApplyNeedDelta(FGameplayTag Tag, float Delta); 
+	UFUNCTION()
+	void ApplyEquipmentModifiers(const TArray<FStatModifier>& Modifiers);
 	
 	
 private:
 	void DecayNeed(float DeltaTime);
+	
+	void CalculateDerivedStats();
 };
