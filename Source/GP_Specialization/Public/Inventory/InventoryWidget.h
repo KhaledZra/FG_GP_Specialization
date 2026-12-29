@@ -49,6 +49,9 @@ private:
 
 private:
 	void GenerateGrid();
+	
+	UFUNCTION()
+	void HandleInventoryChanged(int32 CellIndex);
 
 public:
 	UFUNCTION(BlueprintCallable)

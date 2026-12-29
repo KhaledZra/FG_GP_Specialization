@@ -11,6 +11,7 @@ UItemDataAssets* UInventoryComponent::RemoveItem(int32 CellIndex)
 	TObjectPtr<UItemDataAssets> temp = InventoryItems[CellIndex];
 	
 	InventoryItems.Remove(CellIndex);
+	OnInventoryChanged.Broadcast(CellIndex);
 
 	return temp;
 }
@@ -22,6 +23,7 @@ bool UInventoryComponent::AddItem(UItemDataAssets* ItemData, int32 TargetIndex)
 	if (InventoryItems.Find(TargetIndex)) return false;
 	
 	InventoryItems.Add(TargetIndex, ItemData);
+	OnInventoryChanged.Broadcast(TargetIndex);
 	return true;
 }
 
