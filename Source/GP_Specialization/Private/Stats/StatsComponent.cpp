@@ -104,7 +104,7 @@ void UStatsComponent::DecayNeed(float DeltaTime)
 
 void UStatsComponent::CalculateDerivedStats()
 {
-	DerivedStats.Attack = BaseAttributes.Strength * 2.f;
-	DerivedStats.Defense = BaseAttributes.Vitality * 0.5f;
-	DerivedStats.CriticalChance = BaseAttributes.Agility * 0.005f;
+	DerivedStats.Attack = FinalAttributes.Strength * 2.f;
+	DerivedStats.Defense = FinalAttributes.Vitality * 0.5f;
+	DerivedStats.CriticalChance = FinalAttributes.Agility * 0.005f;
 }

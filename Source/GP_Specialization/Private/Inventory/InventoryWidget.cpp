@@ -29,11 +29,30 @@ void UInventoryWidget::GenerateGrid()
 	}
 }
 
+void UInventoryWidget::HandleInventoryChanged(int32 CellIndex)
+{
+	if (!InventoryComponent || !GridPanel) return;
+
+	UInventorySlotWidget* Widget = Cast<UInventorySlotWidget>(GridPanel->GetChildAt(CellIndex));
+	if (!Widget) return;
+	Widget->SetItem(InventoryComponent->GetItemAtCell(CellIndex));
+	
+}
+
 void UInventoryWidget::SetInventory(UInventoryComponent* NewInventoryComponent)
 {
+	if (InventoryComponent)
+	{
+		InventoryComponent->OnInventoryChanged.RemoveDynamic(
+			this, &UInventoryWidget::HandleInventoryChanged);
+	}
+
 	InventoryComponent = NewInventoryComponent;
 
-	if (!NewInventoryComponent) return;
+	if (!InventoryComponent) return;
+
+	InventoryComponent->OnInventoryChanged.AddDynamic(
+		this, &UInventoryWidget::HandleInventoryChanged);
 
 	GenerateGrid();
 }
@@ -66,5 +85,3 @@ void UInventoryWidget::SetInventoryContext(UInventoryContext* NewInventoryContex
 {
 	InventoryContext = NewInventoryContext;
 }
-
-

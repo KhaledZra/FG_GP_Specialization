@@ -1,19 +1,23 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
 
 #include "Inventory/InventoryContext.h"
+#include "Inventory/InventoryComponent.h"
+#include "GameFramework/Actor.h"
 
-#include 	"Inventory/InventoryComponent.h"
 
-
-// Sets default values for this component's properties
 UInventoryContext::UInventoryContext()
 {
-	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
-	// off to improve performance if you don't need them.
+
 	PrimaryComponentTick.bCanEverTick = false;
 
-	// ...
+
+}
+
+void UInventoryContext::BeginPlay()
+{
+	Super::BeginPlay();
+
+	PlayerInventory = GetOwner()->FindComponentByClass<UInventoryComponent>();
+	EquipmentInventory = GetOwner()->FindComponentByClass<UEquipmentComponent>();
 }
 
 bool UInventoryContext::PickupItem(UInventoryComponent* InventoryComponent, int32 CellIndex)
@@ -33,9 +37,9 @@ bool UInventoryContext::PickupItem(UInventoryComponent* InventoryComponent, int3
 bool UInventoryContext::PlaceItem(UInventoryComponent* InventoryComponent, int32 TargetIndex)
 {
 	if (!InventoryComponent || !HeldItem) return false;
-	
-	if (!InventoryComponent->AddItem(HeldItem,TargetIndex)) return false;
-	
+
+	if (!InventoryComponent->AddItem(HeldItem, TargetIndex)) return false;
+
 	return true;
 }
 
@@ -49,13 +53,59 @@ void UInventoryContext::ClearHeldItem()
 bool UInventoryContext::RetunrHeldItem()
 {
 	if (!HeldItem || !SourceInventory) return false;
-	
-	if (PlaceItem(SourceInventory,OriginalCellIndex))
+
+	if (PlaceItem(SourceInventory, OriginalCellIndex))
 	{
 		ClearHeldItem();
 		return true;
 	}
+
+	return false;
+}
+
+bool UInventoryContext::TryEquipFromInventory(int32 CellIndex)
+{
+	if (!PlayerInventory || !EquipmentInventory) return false;
+	if (HeldItem) return false;
+	
+	UItemDataAssets* Item = PlayerInventory->GetItemAtCell(CellIndex);
+	
+	if (!Item )return false;
+	if (!EquipmentInventory->EquipItem(Item)) return false;
+		
+	if (!PlayerInventory->RemoveItem(CellIndex))
+	{
+		EquipmentInventory->UnequipItem(Item->EquipmentSlot);
+		return false;
+	}
+	
+	return true;
+}
+
+bool UInventoryContext::TryUnequipToInventory(EEquipmentSlot Slot)
+{
+	if (!PlayerInventory || !EquipmentInventory) return false;
+	if (HeldItem) return false;
+	
+	UItemDataAssets* Item = EquipmentInventory->GetEquippedItem(Slot);
+	
+	if (!Item) return false;
+	
+	for (int32 i = 0; i < PlayerInventory->GetCapacity(); i++)
+	{
+		if (PlayerInventory->GetItemAtCell(i)) continue;
+		
+		if (PlayerInventory->AddItem(Item, i))
+		{
+			if (!EquipmentInventory->UnequipItem(Slot))
+			{
+				PlayerInventory->RemoveItem(i);
+				return false;
+			}
+			
+			return true;
+		}
+	}
 	
 	return false;
-	
 }

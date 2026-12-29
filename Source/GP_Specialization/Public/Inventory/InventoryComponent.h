@@ -7,7 +7,7 @@
 #include "Components/ActorComponent.h"
 #include "InventoryComponent.generated.h"
 
-
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnInventoryChanged, int32, CellIndex);
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class GP_SPECIALIZATION_API UInventoryComponent : public UActorComponent
 {
@@ -21,6 +21,10 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TMap<int32, TObjectPtr<UItemDataAssets>> InventoryItems;
+	
+public:
+	UPROPERTY(BlueprintAssignable)
+	FOnInventoryChanged OnInventoryChanged;
 
 
 public:
